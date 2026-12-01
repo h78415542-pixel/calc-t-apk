@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A股做T计算器 (国金万1固定版)</title>
+    <style>
+        :root {
+            --bg-color: #f3f5f8;
+            --card-bg: #ffffff;
+            --primary: #1a56db;
+            --primary-light: #ebf2ff;
+            --red: #e02424;
+            --green: #0e9f6e;
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --border: #e5e7eb;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 12px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .header p {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .badge {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .market-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .market-tab {
+            padding: 9px 6px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: #f9fafb;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .market-tab.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .market-tab small {
+            display: block;
+            font-size: 10px;
+            font-weight: 400;
+            margin-top: 2px;
+            opacity: 0.85;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .input-group {
+            margin-bottom: 10px;
+        }
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+        input {
+            width: 100%;
+            height: 40px;
+            padding: 0 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            color: var(--text-main);
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            border-color: var(--primary);
+        }
+        input::placeholder {
+            color: #9ca3af;
+            font-size: 13px;
+        }
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        button {
+            height: 44px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-reset {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        .btn-calc {
+            background: var(--primary);
+            color: #fff;
+        }
+        .result-box {
+            display: none;
+        }
+        .highlight-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .highlight-label {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+        .highlight-value {
+            font-size: 26px;
+            font-weight: 700;
+            margin: 4px 0;
+            color: var(--primary);
+        }
+        .highlight-sub {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #f1f5f9;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-row span:first-child {
+            color: var(--text-sub);
+        }
+        .detail-row span:last-child {
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        .profit-pos { color: var(--red) !important; }
+        .profit-neg { color: var(--green) !important; }
+        .sub-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: #f3f4f6;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 8px 0 4px 0;
+        }
+        .tip-text {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>A股做T与实盘成本计算器</h1>
+        <p>国金万1固定费率 · 最低佣金5元 · 精确到分</p>
+    </div>
+
+    <div class="card">
+        <div class="section-title">
+            <span>1. 点选股票市场 (不含科创板)</span>
+            <span class="badge" id="marketBadge">当前：沪市60开头</span>
+        </div>
+        <div class="market-tabs">
+            <div class="market-tab active" id="tab-SH" onclick="selectMarket('SH')">
+                沪市 (60开头)
+                <small>单收过户费万0.1 + 印花税万5</small>
+            </div>
+            <div class="market-tab" id="tab-SZ" onclick="selectMarket('SZ')">
+                深市 (00 / 30开头)
+                <small>过户费含佣金内 + 印花税万5</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">
+            <span>2. 原有底仓 (空仓可留空)</span>
+            <span class="badge">做T选填</span>
+        </div>
+        <div class="grid-2">
+            <div class="input-group">
+                <label>原有成本价 (元)</label>
+                <input type="number" id="basePrice" step="0.001" placeholder="空仓留空">
+            </div>
+            <div class="input-group">
+                <label>原有股数 (股)</label>
+                <input type="number" id="baseQty" step="100" placeholder="空仓留空">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">
+            <span>3. 今日买入 / 卖出</span>
+            <span class="badge">单边或双边均可</span>
+        </div>
+        <div class="grid-2">
+            <div class="input-group">
+                <label>买入价格 (元)</label>
+                <input type="number" id="buyPrice" step="0.001" placeholder="输入买入价">
+            </div>
+            <div class="input-group">
+                <label>买入数量 (股)</label>
+                <input type="number" id="buyQty" step="100" placeholder="输入买入股数">
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top: 8px;">
+            <div class="input-group">
+                <label>卖出价格 (元)</label>
+                <input type="number" id="sellPrice" step="0.001" placeholder="输入卖出价">
+            </div>
+            <div class="input-group">
+                <label>卖出数量 (股)</label>
+                <input type="number" id="sellQty" step="100" placeholder="输入卖出股数">
+            </div>
+        </div>
+
+        <div class="btn-group" style="margin-top: 14px;">
+            <button type="button" class="btn-reset" onclick="resetForm()">清空重填</button>
+            <button type="button" class="btn-calc" onclick="calculate()">立即计算</button>
+        </div>
+    </div>
+
+    <div class="card result-box" id="resultBox">
+        <div class="highlight-panel">
+            <div class="highlight-label" id="mainResultLabel">最新保本成本价 (已扣全部税费)</div>
+            <div class="highlight-value" id="finalCostPrice">0.0000 元</div>
+            <div class="highlight-sub" id="subSummary">当前剩余持仓: 0 股</div>
+        </div>
+
+        <div id="tProfitRow" class="detail-row" style="display:none; background:#fffbeb; padding:8px; border-radius:6px; margin-bottom:8px;">
+            <span style="font-weight:600; color:#92400e;">本次做T净盈亏 (已扣双边税费)</span>
+            <span id="tNetProfit" style="font-size:15px;">0.00 元</span>
+        </div>
+
+        <div class="sub-header">费用汇总与明细</div>
+        <div class="detail-row">
+            <span>本次交易总手续费合计</span>
+            <span id="totalFee" style="color: var(--primary);">0.00 元</span>
+        </div>
+
+        <div id="buyDetailBlock" style="display:none;">
+            <div class="sub-header">买入明细</div>
+            <div class="detail-row">
+                <span>买入成交金额</span>
+                <span id="buyAmount">0.00 元</span>
+            </div>
+            <div class="detail-row">
+                <span>买入佣金 (万1，不足5元按5元)</span>
+                <span id="buyComm">0.00 元</span>
+            </div>
+            <div class="detail-row">
+                <span>买入过户费 (仅60开头收万0.1)</span>
+                <span id="buyTransfer">0.00 元</span>
+            </div>
+            <div class="detail-row">
+                <span>买入印花税</span>
+                <span>0.00 元</span>
+            </div>
+            <div class="detail-row">
+                <span>纯新买入到手成本价</span>
+                <span id="pureBuyCost">0.0000 元</span>
+            </div>
+        </div>
+
+        <div id="sellDetailBlock" style="display:none;">
+            <div class="sub-header">卖出明细</div>
+            <div class="detail-row">
+                <span>卖出成交金额</span>
+                <span id="sellAmount">0.00 元</span>
+            </div>
+            <div class="detail-row">
+                <span>卖出佣金 (万1，不足5元按5元)</span>
+                <span id="sellComm">0.00 元</span>
+            </div>
+            <div class="detail-row">
+                <span>卖出过户费 (仅60开头收万0.1)</span>
+                <span id="sellTransfer">0.00 元</span>
+            </div>
+            <div class="detail-row">
+                <span>卖出印花税 (单边万5)</span>
+                <span id="sellStamp">0.00 元</span>
+            </div>
+            <div class="detail-row">
+                <span>卖出实际净到账</span>
+                <span id="sellNetIn">0.00 元</span>
+            </div>
+        </div>
+
+        <p class="tip-text" id="formulaTip"></p>
+    </div>
+</div>
+
+<script>
+    const COMM_RATE = 0.0001;
+    const MIN_COMM = 5.00;
+    const TRANSFER_RATE = 0.00001;
+    const STAMP_RATE = 0.0005;
+
+    let currentMarket = 'SH';
+
+    function selectMarket(market) {
+        currentMarket = market;
+        document.getElementById('tab-SH').classList.toggle('active', market === 'SH');
+        document.getElementById('tab-SZ').classList.toggle('active', market === 'SZ');
+        document.getElementById('marketBadge').textContent = (market === 'SH')
+            ? '当前：沪市60开头'
+            : '当前：深市00/30开头';
+        if (document.getElementById('resultBox').style.display === 'block') {
+            calculate();
+        }
+    }
+
+    function round2(num) {
+        return Math.round((num + Number.EPSILON) * 100) / 100;
+    }
+
+    function calcBuyFees(amount, market) {
+        if (amount <= 0) return { comm: 0, transfer: 0, stamp: 0, total: 0 };
+        let comm = round2(amount * COMM_RATE);
+        if (comm < MIN_COMM) comm = MIN_COMM;
+        let transfer = (market === 'SH') ? round2(amount * TRANSFER_RATE) : 0;
+        return {
+            comm: comm,
+            transfer: transfer,
+            stamp: 0,
+            total: round2(comm + transfer)
+        };
+    }
+
+    function calcSellFees(amount, market) {
+        if (amount <= 0) return { comm: 0, transfer: 0, stamp: 0, total: 0 };
+        let comm = round2(amount * COMM_RATE);
+        if (comm < MIN_COMM) comm = MIN_COMM;
+        let transfer = (market === 'SH') ? round2(amount * TRANSFER_RATE) : 0;
+        let stamp = round2(amount * STAMP_RATE);
+        return {
+            comm: comm,
+            transfer: transfer,
+            stamp: stamp,
+            total: round2(comm + transfer + stamp)
+        };
+    }
+
+    function calculate() {
+        const basePrice = parseFloat(document.getElementById('basePrice').value) || 0;
+        const baseQty = parseInt(document.getElementById('baseQty').value) || 0;
+
+        const buyPrice = parseFloat(document.getElementById('buyPrice').value) || 0;
+        const buyQty = parseInt(document.getElementById('buyQty').value) || 0;
+
+        const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 0;
+        const sellQty = parseInt(document.getElementById('sellQty').value) || 0;
+
+        if (buyQty <= 0 && sellQty <= 0) {
+            alert('请至少输入买入或卖出的价格和数量！');
+            return;
+        }
+        if ((buyQty > 0 && buyPrice <= 0) || (sellQty > 0 && sellPrice <= 0)) {
+            alert('请输入有效的成交价格！');
+            return;
+        }
+        if (sellQty > (baseQty + buyQty)) {
+            alert('卖出数量不能大于（原有股数 + 今日买入股数）！');
+            return;
+        }
+
+        const buyAmount = round2(buyPrice * buyQty);
+        const buyFees = calcBuyFees(buyAmount, currentMarket);
+        const buyTotalCost = round2(buyAmount + buyFees.total);
+
+        const sellAmount = round2(sellPrice * sellQty);
+        const sellFees = calcSellFees(sellAmount, currentMarket);
+        const sellNetIn = round2(sellAmount - sellFees.total);
+
+        const totalAllFees = round2(buyFees.total + sellFees.total);
+
+        const baseTotalCost = round2(basePrice * baseQty);
+        const remainQty = baseQty + buyQty - sellQty;
+        const remainTotalCost = round2(baseTotalCost + buyTotalCost - sellNetIn);
+
+        document.getElementById('resultBox').style.display = 'block';
+        document.getElementById('totalFee').textContent = totalAllFees.toFixed(2) + ' 元';
+
+        if (buyQty > 0) {
+            document.getElementById('buyDetailBlock').style.display = 'block';
+            document.getElementById('buyAmount').textContent = buyAmount.toFixed(2) + ' 元';
+            document.getElementById('buyComm').textContent = buyFees.comm.toFixed(2) + ' 元';
+            document.getElementById('buyTransfer').textContent = buyFees.transfer.toFixed(2) + ' 元';
+            document.getElementById('pureBuyCost').textContent = (buyTotalCost / buyQty).toFixed(4) + ' 元';
+        } else {
+            document.getElementById('buyDetailBlock').style.display = 'none';
+        }
+
+        if (sellQty > 0) {
+            document.getElementById('sellDetailBlock').style.display = 'block';
+            document.getElementById('sellAmount').textContent = sellAmount.toFixed(2) + ' 元';
+            document.getElementById('sellComm').textContent = sellFees.comm.toFixed(2) + ' 元';
+            document.getElementById('sellTransfer').textContent = sellFees.transfer.toFixed(2) + ' 元';
+            document.getElementById('sellStamp').textContent = sellFees.stamp.toFixed(2) + ' 元';
+            document.getElementById('sellNetIn').textContent = sellNetIn.toFixed(2) + ' 元';
+        } else {
+            document.getElementById('sellDetailBlock').style.display = 'none';
+        }
+
+        const tProfitRow = document.getElementById('tProfitRow');
+        if (buyQty > 0 && sellQty > 0) {
+            tProfitRow.style.display = 'flex';
+            const tQty = Math.min(buyQty, sellQty);
+            const tDiffProfit = round2((sellPrice - buyPrice) * tQty - totalAllFees);
+            const tEl = document.getElementById('tNetProfit');
+            tEl.textContent = (tDiffProfit >= 0 ? '+' : '') + tDiffProfit.toFixed(2) + ' 元';
+            tEl.className = tDiffProfit >= 0 ? 'profit-pos' : 'profit-neg';
+        } else {
+            tProfitRow.style.display = 'none';
+        }
+
+        const mainLabel = document.getElementById('mainResultLabel');
+        const mainVal = document.getElementById('finalCostPrice');
+        const subSum = document.getElementById('subSummary');
+        const tip = document.getElementById('formulaTip');
+
+        if (remainQty > 0) {
+            const finalUnitCost = remainTotalCost / remainQty;
+            mainLabel.textContent = (baseQty === 0 && sellQty === 0)
+                ? '空仓买入到手实际成本价 (已扣税费)'
+                : '最新保本成本价 (已扣全部税费)';
+            mainVal.textContent = finalUnitCost.toFixed(4) + ' 元';
+            mainVal.className = 'highlight-value';
+
+            let costChangeText = '';
+            if (baseQty > 0 && basePrice > 0) {
+                const diff = finalUnitCost - basePrice;
+                costChangeText = diff <= 0
+                    ? ` ｜ 成本降低 ${Math.abs(diff).toFixed(4)} 元/股`
+                    : ` ｜ 成本上升 ${diff.toFixed(4)} 元/股`;
+            }
+            subSum.textContent = `剩余持仓: ${remainQty} 股${costChangeText}`;
+            tip.textContent = `核算：剩余持仓总投入 ${remainTotalCost.toFixed(2)} 元 ÷ 剩余 ${remainQty} 股 = ${finalUnitCost.toFixed(4)} 元/股。`;
+        } else {
+            const clearProfit = round2(-remainTotalCost);
+            mainLabel.textContent = '已清仓 · 最终实际净盈亏';
+            mainVal.textContent = (clearProfit >= 0 ? '+' : '') + clearProfit.toFixed(2) + ' 元';
+            mainVal.className = 'highlight-value ' + (clearProfit >= 0 ? 'profit-pos' : 'profit-neg');
+            subSum.textContent = '当前剩余持仓: 0 股';
+            tip.textContent = '核算：卖出净到账减去全部投入后的最终净收益。';
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('basePrice').value = '';
+        document.getElementById('baseQty').value = '';
+        document.getElementById('buyPrice').value = '';
+        document.getElementById('buyQty').value = '';
+        document.getElementById('sellPrice').value = '';
+        document.getElementById('sellQty').value = '';
+        document.getElementById('resultBox').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
